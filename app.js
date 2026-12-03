@@ -329,7 +329,9 @@ function initClock() {
   const el = $("#clock");
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: cv.timeZone, hour: "2-digit", minute: "2-digit" });
   const tick = () => {
-    el.innerHTML = `Riyadh <b>${fmt.format(new Date())}</b>`;
+    const time = fmt.format(new Date());
+    el.innerHTML = `Riyadh <b>${time}</b>`;
+    $("#sheet-clock").textContent = `${time} in Riyadh`;
   };
   tick();
   setInterval(tick, 20000);
@@ -353,6 +355,7 @@ function initScroll() {
     });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = sections.length - 1;
     links.forEach((a, i) => a.classList.toggle("is-active", i === active));
+    $$("#sheet-links a").forEach((a, i) => a.classList.toggle("is-active", i === active));
   }
 
   window.addEventListener(
@@ -436,6 +439,40 @@ function initKeys(graph) {
   });
 }
 
+function initMenu() {
+  const btn = $("#menu-btn");
+  const sheet = $("#sheet");
+  const root = document.documentElement;
+  const email = $("#sheet-email");
+  email.href = `mailto:${cv.primaryEmail}`;
+  email.textContent = cv.primaryEmail;
+  $("#sheet-links").innerHTML = $$(".nav a")
+    .map((a) => `<li><a href="${a.getAttribute("href")}">${a.textContent}</a></li>`)
+    .join("");
+
+  function set(open) {
+    root.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (open) sheet.removeAttribute("inert");
+    else sheet.setAttribute("inert", "");
+  }
+
+  btn.addEventListener("click", () => set(!root.classList.contains("menu-open")));
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest("a")) set(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.classList.contains("menu-open")) {
+      set(false);
+      btn.focus();
+    }
+  });
+  window.matchMedia("(min-width: 721px)").addEventListener?.("change", (e) => {
+    if (e.matches) set(false);
+  });
+}
+
 /* ------------------------------------------------------------------
    Hero graph: click a node to run BFS or DFS from it
 ------------------------------------------------------------------ */
@@ -444,6 +481,9 @@ function initGraph() {
   const canvas = $("#graph");
   const ctx = canvas.getContext("2d");
   const countEl = $("#graph-count");
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    $("#graph-hint").textContent = "Tap any node to search from it.";
+  }
   const modeButtons = $$(".seg button");
 
   let rng = seeded(7);
@@ -921,7 +961,7 @@ function xorDemo(panel) {
             (n) => `<div class="xor-node${n.addr === cur ? " is-cur" : ""}${n.addr === prev ? " is-prev" : ""}${
               seen.has(n.addr) && n.addr !== prev ? " is-done" : ""
             }">
-              <b>${n.name}</b><span>@${hex(n.addr)}</span>link ${hex(n.link)}
+              <b>${n.name}</b><span>@${hex(n.addr)}</span><em class="lk">link</em> ${hex(n.link)}
             </div>`
           )
           .join("")}
@@ -1190,11 +1230,23 @@ document.addEventListener("click", (e) => {
 });
 $("#theme-toggle").addEventListener("click", toggleTheme);
 
-initClock();
-initScroll();
-initReveal();
-initScale();
-initDemos();
-const graph = initGraph();
-initKeys(graph);
-setTheme(document.documentElement.dataset.theme);
+// Each feature starts on its own, so one that fails on an older
+// browser can't stop the rest of the page from working.
+function safely(fn, ...args) {
+  try {
+    return fn(...args);
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+safely(initMenu);
+safely(initClock);
+safely(initScroll);
+safely(initReveal);
+safely(initScale);
+safely(initDemos);
+const graph = safely(initGraph) || { runRandom() {} };
+safely(initKeys, graph);
+safely(setTheme, document.documentElement.dataset.theme);

@@ -44,9 +44,20 @@
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
           </button>
           <button class="icon-btn" id="keys-open" type="button" aria-label="Keyboard shortcuts">?</button>
+          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
         </div>
       </div>
     </header>
+
+    <div class="sheet" id="sheet" inert>
+      <nav aria-label="Sections">
+        <ol id="sheet-links"></ol>
+      </nav>
+      <div class="sheet-foot">
+        <a id="sheet-email" href="#"></a>
+        <span id="sheet-clock"></span>
+      </div>
+    </div>
 
     <main id="main">
       <section class="hero wrap" id="top" aria-labelledby="hero-title">
@@ -72,7 +83,7 @@
               <button type="button" class="text-btn" id="graph-new">New graph</button>
               <span class="graph-count" id="graph-count"></span>
             </div>
-            <p>Click a node to search from it. Drag nodes to move them.</p>
+            <p id="graph-hint">Click a node to search from it. Drag nodes to move them.</p>
           </figcaption>
         </figure>
       </section>
