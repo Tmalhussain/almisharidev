@@ -69,21 +69,35 @@
           <div class="actions" id="hero-actions"></div>
         </div>
 
-        <figure class="graph-fig">
-          <div class="graph-wrap">
-            <canvas id="graph" role="img" aria-label="Interactive graph. Click a node to watch a breadth-first or depth-first search spread out from it."></canvas>
+        <figure class="nn-fig" id="nn">
+          <div class="nn-top">
+            <span class="nn-name">Neural net, training live</span>
+            <span class="nn-live" id="nn-live"><i aria-hidden="true"></i><span>training</span></span>
           </div>
-          <figcaption>
-            <div class="graph-controls">
-              <div class="seg" role="group" aria-label="Search type">
-                <button type="button" data-mode="bfs" aria-pressed="true">BFS</button>
-                <button type="button" data-mode="dfs" aria-pressed="false">DFS</button>
-              </div>
-              <button type="button" class="text-btn" id="graph-run">Run again</button>
-              <button type="button" class="text-btn" id="graph-new">New graph</button>
-              <span class="graph-count" id="graph-count"></span>
+          <div class="nn-stage">
+            <canvas id="nn-field" role="img" aria-label="A small neural network learning to separate two colours of points. Click or tap to add points."></canvas>
+            <div class="nn-stats" aria-hidden="true">
+              <span id="nn-stats"></span>
+              <canvas id="nn-loss" width="192" height="44"></canvas>
             </div>
-            <p id="graph-hint">Click a node to search from it. Drag nodes to move them.</p>
+          </div>
+          <canvas id="nn-net" aria-hidden="true"></canvas>
+          <figcaption>
+            <div class="nn-controls">
+              <div class="seg" role="group" aria-label="Dataset">
+                <button type="button" data-set="xor" aria-pressed="true">XOR</button>
+                <button type="button" data-set="circle" aria-pressed="false">Circle</button>
+                <button type="button" data-set="spiral" aria-pressed="false">Spiral</button>
+                <button type="button" data-set="blank" aria-pressed="false">Blank</button>
+              </div>
+              <div class="seg" role="group" aria-label="Colour of new points">
+                <button type="button" data-cls="1" aria-pressed="true" aria-label="Add points of the first colour"><span class="dot dot-1"></span></button>
+                <button type="button" data-cls="0" aria-pressed="false" aria-label="Add points of the second colour"><span class="dot dot-0"></span></button>
+              </div>
+              <button type="button" class="text-btn" id="nn-reset">Reset weights</button>
+              <button type="button" class="text-btn" id="nn-pause">Pause</button>
+            </div>
+            <p id="nn-hint">A 2&nbsp;→&nbsp;16&nbsp;→&nbsp;16&nbsp;→&nbsp;1 network, backprop and all, written from scratch for this page and training in your browser. Click to drop points and it re-learns. Hover to see what each neuron is doing.</p>
           </figcaption>
         </figure>
       </section>
@@ -157,7 +171,7 @@
         <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous section</dd>
         <dt><kbd>t</kbd></dt><dd>Light or dark theme</dd>
         <dt><kbd>e</kbd></dt><dd>Copy email address</dd>
-        <dt><kbd>g</kbd></dt><dd>Run a new search on the graph</dd>
+        <dt><kbd>g</kbd></dt><dd>Reset the neural net's weights</dd>
         <dt><kbd>?</kbd></dt><dd>Show this list</dd>
       </dl>
       <form method="dialog"><button class="btn">Close</button></form>

@@ -382,56 +382,124 @@ kbd {
   color: var(--accent-ink);
 }
 
-/* Graph figure */
+/* Neural net figure */
 
-.graph-fig {
+.nn-fig {
   margin: 0;
-}
-
-.graph-wrap {
-  position: relative;
   border: 1px solid var(--rule);
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--rule) 70%, transparent) 1px, transparent 1.2px) 0 0 / 22px 22px,
-    var(--paper-2);
+  background: var(--paper-2);
 }
 
-#graph {
+.nn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+
+.nn-name {
+  color: var(--ink-2);
+}
+
+.nn-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+
+.nn-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.nn-live[data-state="paused"] i,
+.nn-live[data-state="waiting"] i {
+  background: var(--muted);
+  animation: none;
+}
+
+.nn-live[data-state="learned"] i {
+  background: var(--ink);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+.nn-stage {
+  position: relative;
+}
+
+#nn-field {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
   cursor: crosshair;
-  touch-action: pan-y pinch-zoom;
+  touch-action: manipulation;
 }
 
-#graph.is-over {
-  cursor: grab;
+.nn-stats {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 20px);
+  padding: 5px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-#graph.is-dragging {
-  cursor: grabbing;
+#nn-loss {
+  width: 96px;
+  height: 22px;
+  flex: 0 0 auto;
 }
 
-.graph-fig figcaption {
-  margin-top: 12px;
+#nn-net {
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+
+.nn-fig figcaption {
+  padding: 12px;
+  border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.85rem;
 }
 
-.graph-fig figcaption p {
-  margin: 8px 0 0;
+.nn-fig figcaption p {
+  margin: 10px 0 0;
+  line-height: 1.5;
 }
 
-.graph-controls {
+.nn-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
 }
 
 .seg {
   display: inline-flex;
   border: 1px solid var(--rule);
+  background: var(--paper);
 }
 
 .seg button {
@@ -444,16 +512,35 @@ kbd {
   cursor: pointer;
 }
 
+.seg button + button {
+  border-left: 1px solid var(--rule);
+}
+
 .seg button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
 }
 
-.graph-count {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  font-variant-numeric: tabular-nums;
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.dot-1 {
+  background: var(--accent);
+}
+
+.dot-0 {
+  background: var(--ink);
+}
+
+.seg button[aria-pressed="true"] .dot-0 {
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
 }
 
 /* Sections */
@@ -1072,12 +1159,8 @@ kbd {
     padding-top: 48px;
   }
 
-  .graph-fig {
+  .nn-fig {
     max-width: 560px;
-  }
-
-  #graph {
-    aspect-ratio: 4 / 3;
   }
 
   .section {
@@ -1209,7 +1292,7 @@ kbd {
 @media print {
   .bar,
   .progress,
-  .graph-fig,
+  .nn-fig,
   .actions,
   .text-btn,
   .demo,
@@ -1423,8 +1506,8 @@ kbd {
     padding: 10px 0;
   }
 
-  .graph-controls {
-    gap: 6px 14px;
+  .nn-controls {
+    gap: 8px 12px;
   }
 }
 
@@ -1435,22 +1518,12 @@ kbd {
     background: var(--paper);
   }
 
-  .graph-wrap {
-    background: var(--paper-2);
-  }
-
   .xor-node.is-cur {
     background: var(--paper-2);
   }
 
   .keys::backdrop {
     background: rgba(0, 0, 0, 0.35);
-  }
-}
-
-@supports not (aspect-ratio: 1 / 1) {
-  #graph {
-    height: 340px;
   }
 }
 
@@ -1468,5 +1541,31 @@ kbd {
 
   .ab-svg .tag {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-live i {
+    animation: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .nn-stats {
+    gap: 6px;
+    padding: 4px 6px;
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+
+  #nn-loss {
+    width: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .seg button {
+    padding-right: 8px;
+    padding-left: 8px;
   }
 }
