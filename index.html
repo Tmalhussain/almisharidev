@@ -4,29 +4,59 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mishari Mohammed AlMishari Alhussain</title>
-    <meta name="description" content="Mishari AlMishari Alhussain: applied machine learning, optimization and algorithms. Incoming computer science student at USC Viterbi.">
+    <meta name="description" content="Incoming computer science student at USC Viterbi (January 2027) and founder of the Saudi Olympiad in Informatics. Applied machine learning, optimization and algorithms.">
+    <link rel="canonical" href="https://tmalhussain.github.io/almisharidev/">
+
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Mishari AlMishari Alhussain">
     <meta property="og:title" content="Mishari Mohammed AlMishari Alhussain">
-    <meta property="og:description" content="Applied machine learning, optimization and algorithms. Riyadh, Saudi Arabia.">
+    <meta property="og:description" content="Incoming CS student at USC Viterbi. Founder of the Saudi Olympiad in Informatics. Top 30 of 260,000 at ATHKA; top 10 nationally in AI.">
+    <meta property="og:url" content="https://tmalhussain.github.io/almisharidev/">
+    <meta property="og:image" content="https://tmalhussain.github.io/almisharidev/assets/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Mishari Mohammed AlMishari Alhussain: incoming CS student at USC Viterbi and founder of the Saudi Olympiad in Informatics.">
+    <meta property="profile:first_name" content="Mishari">
+    <meta property="profile:last_name" content="AlMishari Alhussain">
+    <meta name="twitter:card" content="summary_large_image">
+
     <meta name="theme-color" content="#f3f0e8">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231c1b18'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-style='italic' text-anchor='middle' fill='%23f3f0e8'%3EMA%3C/text%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+    <link rel="preload" href="assets/fonts/fraunces-normal-300-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/fonts.css">
     <link rel="stylesheet" href="styles.css">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "dateModified": "2026-12-03",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Mishari Mohammed AlMishari Alhussain",
+          "alternateName": "Mishari AlMishari Alhussain",
+          "url": "https://tmalhussain.github.io/almisharidev/",
+          "email": "mailto:malhussa@usc.edu",
+          "description": "Incoming B.S. Computer Science student at USC Viterbi (January 2027) and founder of the Saudi Olympiad in Informatics.",
+          "homeLocation": { "@type": "Place", "name": "Riyadh, Saudi Arabia" },
+          "knowsAbout": ["Machine learning", "Algorithms", "Combinatorial optimization", "Competitive programming"]
+        }
+      }
+    </script>
+
     <script>
       (function () {
         var root = document.documentElement;
         var theme = null;
         try { theme = localStorage.getItem("theme"); } catch (e) {}
-        if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        root.dataset.theme = theme;
+        if (theme) root.dataset.theme = theme;
         root.classList.add("js");
       })();
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
     <header class="bar">
       <div class="bar-inner">
@@ -39,67 +69,55 @@
           <a href="#contact">Contact</a>
         </nav>
         <div class="bar-tools">
-          <span class="clock" id="clock" title="Local time in Riyadh"></span>
-          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" hidden>
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
           </button>
-          <button class="icon-btn" id="keys-open" type="button" aria-label="Keyboard shortcuts">?</button>
-          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
+          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet" hidden><span></span><span></span></button>
         </div>
       </div>
     </header>
 
     <div class="sheet" id="sheet" inert>
       <nav aria-label="Sections">
-        <ol id="sheet-links"></ol>
+        <ol>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
       </nav>
       <div class="sheet-foot">
-        <a id="sheet-email" href="#"></a>
-        <span id="sheet-clock"></span>
+        <a href="mailto:malhussa@usc.edu">malhussa@usc.edu</a>
+        <span>Riyadh, Saudi Arabia (UTC+3)</span>
       </div>
     </div>
 
     <main id="main">
       <section class="hero wrap" id="top" aria-labelledby="hero-title">
         <div class="hero-text">
-          <p class="kicker" id="hero-kicker"></p>
-          <h1 id="hero-title"></h1>
-          <p class="lede" id="hero-lede"></p>
-          <dl class="facts" id="hero-facts"></dl>
-          <div class="actions" id="hero-actions"></div>
+          <p class="kicker">Riyadh <span class="arrow" aria-hidden="true">→</span><span class="sr-only"> to </span> Los Angeles</p>
+          <h1 id="hero-title">Mishari Mohammed <em>AlMishari Alhussain</em></h1>
+          <p class="lede">I work on applied machine learning, optimization and algorithms. In January 2027 I start a B.S. in Computer Science at USC Viterbi. I founded the Saudi Olympiad in Informatics in 2024 and still run it.</p>
+          <div class="actions">
+            <a class="btn solid" href="mailto:malhussa@usc.edu">malhussa@usc.edu</a>
+            <a class="btn" href="assets/resume.pdf">CV (PDF) <span class="ico" aria-hidden="true">↗</span></a>
+            <!-- Profile links go here: GitHub, LinkedIn, Codeforces. -->
+          </div>
         </div>
 
-        <figure class="nn-fig" id="nn">
-          <div class="nn-top">
-            <span class="nn-name">Neural net, training live</span>
-            <span class="nn-live" id="nn-live"><i aria-hidden="true"></i><span>training</span></span>
-          </div>
-          <div class="nn-stage">
-            <canvas id="nn-field" role="img" aria-label="A small neural network learning to separate two colours of points. Click or tap to add points."></canvas>
-            <div class="nn-stats" aria-hidden="true">
-              <span id="nn-stats"></span>
-              <canvas id="nn-loss" width="192" height="44"></canvas>
-            </div>
-          </div>
-          <canvas id="nn-net" aria-hidden="true"></canvas>
-          <figcaption>
-            <div class="nn-controls">
-              <div class="seg" role="group" aria-label="Dataset">
-                <button type="button" data-set="xor" aria-pressed="true">XOR</button>
-                <button type="button" data-set="circle" aria-pressed="false">Circle</button>
-                <button type="button" data-set="spiral" aria-pressed="false">Spiral</button>
-                <button type="button" data-set="blank" aria-pressed="false">Blank</button>
-              </div>
-              <div class="seg" role="group" aria-label="Colour of new points">
-                <button type="button" data-cls="1" aria-pressed="true" aria-label="Add points of the first colour"><span class="dot dot-1"></span></button>
-                <button type="button" data-cls="0" aria-pressed="false" aria-label="Add points of the second colour"><span class="dot dot-0"></span></button>
-              </div>
-              <button type="button" class="text-btn" id="nn-reset">Reset weights</button>
-              <button type="button" class="text-btn" id="nn-pause">Pause</button>
-            </div>
-            <p id="nn-hint">A 2&nbsp;→&nbsp;16&nbsp;→&nbsp;16&nbsp;→&nbsp;1 network, backprop and all, written from scratch for this page and training in your browser. Click to drop points and it re-learns. Hover to see what each neuron is doing.</p>
-          </figcaption>
-        </figure>
+        <aside class="now" aria-labelledby="now-h">
+          <h2 id="now-h">Now <span>updated <time datetime="2026-12">December 2026</time></span></h2>
+          <ul>
+            <li>Starting a B.S. in Computer Science at USC Viterbi in January 2027.</li>
+            <li>Running the Saudi Olympiad in Informatics with a twelve-person team.</li>
+          </ul>
+          <dl class="facts">
+            <dt>Based in</dt><dd>Riyadh, Saudi Arabia (UTC+3)</dd>
+            <dt>Languages</dt><dd>Python, C++, Lean 4</dd>
+            <dt>Interests</dt><dd>Applied ML, optimization, algorithms</dd>
+          </dl>
+        </aside>
       </section>
 
       <section class="section wrap" id="results" aria-labelledby="results-h">
@@ -107,36 +125,205 @@
           <h2 id="results-h">Results</h2>
           <p>Olympiads and contests</p>
         </div>
-        <ol class="results" id="results-list"></ol>
+        <ol class="results">
+          <li class="result">
+            <div class="result-head">
+              <span class="result-fig">30</span>
+              <span class="result-unit">of 260,000</span>
+            </div>
+            <div>
+              <h3>ATHKA, National Olympiad for Programming and AI (SDAIA)</h3>
+              <p>Saudi Arabia's national olympiad for programming and AI. Top 30 out of 260,000 entrants, about 1 in 8,700.</p>
+              <button class="text-btn" type="button" aria-expanded="false" aria-controls="scale-athka" data-scale hidden>See 30 of 260,000 to scale</button>
+              <figure class="scale" id="scale-athka" data-total="260000" data-top="30" hidden>
+                <canvas width="520" height="500" role="img" aria-label="A field of 260,000 pixels, one per contestant, with the top 30 circled in red"></canvas>
+                <figcaption>Each pixel is one contestant, 260,000 in all. The circled ones are the top 30.</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li class="result">
+            <div class="result-head">
+              <span class="result-fig">10</span>
+              <span class="result-unit">top 10 nationally, AI</span>
+            </div>
+            <div>
+              <h3>Mawhiba National Olympiad Training (IOAI track)</h3>
+              <p>Country-level placement in Saudi Arabia's training track for the International Olympiad in Artificial Intelligence.</p>
+            </div>
+          </li>
+          <li class="result">
+            <div class="result-head">
+              <span class="result-fig">16</span>
+              <span class="result-unit">top 16 nationally, informatics</span>
+            </div>
+            <div>
+              <h3>Mawhiba National Olympiad Training (IOI track)</h3>
+              <p>Country-level placement in Saudi Arabia's training track for the International Olympiad in Informatics.</p>
+            </div>
+          </li>
+          <li class="result">
+            <div class="result-head">
+              <span class="result-fig">1st</span>
+              <span class="result-unit">among Gulf teams, honorable mention overall</span>
+            </div>
+            <div>
+              <h3>Arab Collegiate Programming Contest (ACPC), Teens Division</h3>
+              <p>One ACPC Teens result: honorable mention overall, and the top placement among Gulf teams in that contest.</p>
+            </div>
+          </li>
+          <li class="result">
+            <div class="result-head">
+              <span class="result-fig">KSA</span>
+              <span class="result-unit">national team member</span>
+            </div>
+            <div>
+              <h3>International Informatics Olympiad in Teams (IIOT)</h3>
+              <p>Represented Saudi Arabia at the international team informatics olympiad.</p>
+            </div>
+          </li>
+        </ol>
       </section>
 
       <section class="section wrap" id="experience" aria-labelledby="experience-h">
         <div class="section-head">
           <h2 id="experience-h">Experience</h2>
         </div>
-        <div class="rows" id="experience-list"></div>
+        <div class="rows">
+          <article class="row">
+            <div class="row-when">2024 – now</div>
+            <div>
+              <h3>Saudi Olympiad in Informatics (SOI)<span class="role">Founder &amp; Director</span></h3>
+              <p class="meta">Riyadh · National competitive programming olympiad</p>
+              <ul>
+                <li>Founded Saudi Arabia's national informatics olympiad and scaled it to hundreds of participants in partnership with Tuwaiq Academy.</li>
+                <li>Direct a twelve-person team across problem design and national selection rounds.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="row">
+            <div class="row-when">2023 – 2025</div>
+            <div>
+              <h3>Mawhiba National Olympiad Training (IOI / IOAI)<span class="role">National Trainee &amp; Competitor</span></h3>
+              <p class="meta">Riyadh · Mawhiba is the King Abdulaziz and His Companions Foundation for Giftedness and Creativity</p>
+              <ul>
+                <li>Top 10 nationally on the IOAI artificial intelligence track; trained and fine-tuned machine learning models on real NLP and computer vision datasets.</li>
+                <li>Top 16 nationally on the IOI informatics track; competed at the Asia-Pacific Informatics Olympiad (APIO).</li>
+              </ul>
+            </div>
+          </article>
+          <article class="row">
+            <div class="row-when">2025</div>
+            <div>
+              <h3>Innovation Valley<span class="role">Cybersecurity Intern</span></h3>
+              <p class="meta">Riyadh · Healthcare network security</p>
+              <ul>
+                <li>Configured network systems and firewalls for hospital infrastructure.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="section wrap" id="projects" aria-labelledby="projects-h">
         <div class="section-head">
           <h2 id="projects-h">Projects</h2>
-          <p>Each has a small demo you can step through.</p>
+          <p>Each one has a small demo that runs on this page.</p>
         </div>
-        <div class="rows" id="projects-list"></div>
+        <div class="rows">
+          <article class="row">
+            <div class="row-when">Search</div>
+            <div>
+              <h3>Chess Engine</h3>
+              <p>Built a chess engine rated ~1300 Elo using minimax search with a handcrafted evaluation function.</p>
+              <button class="text-btn" type="button" aria-expanded="false" aria-controls="demo-minimax" data-demo="minimax" hidden>See how alpha-beta pruning cuts the search</button>
+              <div class="demo" id="demo-minimax" hidden></div>
+            </div>
+          </article>
+          <article class="row">
+            <div class="row-when">Extended Essay, 2026</div>
+            <div>
+              <h3>XOR Linked List Graph Traversal</h3>
+              <p>Benchmarked XOR linked-list traversal against adjacency-list depth-first search and measured a 5–14x speedup.</p>
+              <button class="text-btn" type="button" aria-expanded="false" aria-controls="demo-xor" data-demo="xor" hidden>Step through an XOR list</button>
+              <div class="demo" id="demo-xor" hidden></div>
+            </div>
+          </article>
+          <article class="row">
+            <div class="row-when">Machine learning</div>
+            <div>
+              <h3>Neural network in the browser</h3>
+              <p>A 2 → 16 → 16 → 1 multilayer perceptron with backpropagation and the Adam optimizer, in plain JavaScript with no libraries. Pick a dataset or drop your own points, press Train, and watch the decision boundary form. Hover to see what each neuron is doing.</p>
+              <p><a href="https://github.com/Tmalhussain/almisharidev/blob/main/app.js">Source on GitHub ↗</a></p>
+
+              <figure class="nn-fig" id="nn" hidden>
+                <div class="nn-top">
+                  <span class="nn-name">2 → 16 → 16 → 1, tanh, Adam</span>
+                  <span class="nn-live" id="nn-live" data-state="paused"><i aria-hidden="true"></i><span>paused</span></span>
+                </div>
+                <div class="nn-stage">
+                  <canvas id="nn-field" role="img" aria-label="Two colours of points on a plane, shaded by which colour the network predicts. Press Train to watch it learn the boundary."></canvas>
+                  <div class="nn-stats" aria-hidden="true">
+                    <span id="nn-stats"></span>
+                    <canvas id="nn-loss" width="192" height="44"></canvas>
+                  </div>
+                </div>
+                <canvas id="nn-net" aria-hidden="true"></canvas>
+                <figcaption>
+                  <div class="nn-controls">
+                    <button type="button" class="btn solid nn-train" id="nn-pause">Train</button>
+                    <div class="seg" role="group" aria-label="Dataset">
+                      <button type="button" data-set="xor" aria-pressed="true">XOR</button>
+                      <button type="button" data-set="circle" aria-pressed="false">Circle</button>
+                      <button type="button" data-set="spiral" aria-pressed="false">Spiral</button>
+                      <button type="button" data-set="blank" aria-pressed="false">Blank</button>
+                    </div>
+                    <div class="seg" role="group" aria-label="Colour of new points">
+                      <button type="button" data-cls="1" aria-pressed="true" aria-label="Add points of the first colour"><span class="dot dot-1"></span></button>
+                      <button type="button" data-cls="0" aria-pressed="false" aria-label="Add points of the second colour"><span class="dot dot-0"></span></button>
+                    </div>
+                    <button type="button" class="text-btn" id="nn-reset">Reset weights</button>
+                  </div>
+                  <p id="nn-hint">Click the plane to add a point; shift-click for the other colour. The ringed points are the ones the network still gets wrong.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="section wrap" id="education" aria-labelledby="education-h">
         <div class="section-head">
           <h2 id="education-h">Education</h2>
         </div>
-        <div class="rows" id="education-list"></div>
+        <div class="rows">
+          <article class="row">
+            <div class="row-when">From Jan 2027</div>
+            <div>
+              <h3>University of Southern California, Viterbi School of Engineering</h3>
+              <p class="meta">B.S. Computer Science · Los Angeles, CA</p>
+            </div>
+          </article>
+          <article class="row">
+            <div class="row-when">2026</div>
+            <div>
+              <h3>King Faisal School</h3>
+              <p class="meta">IB Diploma. HL Computer Science, Mathematics, Physics · Riyadh</p>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="section wrap" id="skills" aria-labelledby="skills-h">
         <div class="section-head">
           <h2 id="skills-h">Skills</h2>
         </div>
-        <dl class="skills" id="skills-list"></dl>
+        <dl class="skills">
+          <dt>Languages</dt><dd>Python, C++</dd>
+          <dt>ML / data</dt><dd>PyTorch, scikit-learn, pandas, NumPy, Matplotlib, neural networks from scratch in NumPy, gradient boosting, feature engineering</dd>
+          <dt>Algorithms</dt><dd>data structures, dynamic programming, graph algorithms, combinatorial optimization</dd>
+          <dt>Formal methods</dt><dd>Lean 4, Z3/SMT</dd>
+          <dt>Tools</dt><dd>Git, LaTeX, Fusion 360</dd>
+        </dl>
       </section>
 
       <section class="section wrap" id="contact" aria-labelledby="contact-h">
@@ -144,43 +331,24 @@
           <h2 id="contact-h">Contact</h2>
         </div>
         <div class="contact">
-          <p class="contact-line">Email is the best way to reach me:<br><a id="contact-email" class="big-link" href="#"></a></p>
-          <div class="actions" id="contact-actions"></div>
-          <details class="pdf-details">
-            <summary>Preview the one-page PDF here</summary>
-            <div class="pdf-viewer">
-              <object data="assets/resume.pdf#view=FitH" type="application/pdf" aria-label="Resume PDF">
-                <p>Your browser can't show the PDF inline. <a href="assets/resume.pdf" target="_blank" rel="noreferrer">Open it in a new tab</a>.</p>
-              </object>
-            </div>
-          </details>
+          <p class="contact-line">Email is the best way to reach me:<br><a class="big-link" href="mailto:malhussa@usc.edu">malhussa@usc.edu</a></p>
+          <div class="actions" id="contact-actions">
+            <a class="btn" href="assets/resume.pdf">Open CV (PDF) <span class="ico" aria-hidden="true">↗</span></a>
+            <a class="btn" href="assets/resume.pdf" download>Download CV <span class="ico" aria-hidden="true">↓</span></a>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="wrap">
       <div class="foot">
-        <span id="foot-name"></span>
-        <span class="foot-keys">Press <kbd>?</kbd> for keyboard shortcuts</span>
+        <span>Mishari Mohammed AlMishari Alhussain · Riyadh, Saudi Arabia</span>
+        <span>Last updated <time datetime="2026-12-03">3 December 2026</time></span>
       </div>
     </footer>
 
-    <dialog class="keys" id="keys" aria-labelledby="keys-h">
-      <h2 id="keys-h">Keyboard</h2>
-      <dl>
-        <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous section</dd>
-        <dt><kbd>t</kbd></dt><dd>Light or dark theme</dd>
-        <dt><kbd>e</kbd></dt><dd>Copy email address</dd>
-        <dt><kbd>g</kbd></dt><dd>Reset the neural net's weights</dd>
-        <dt><kbd>?</kbd></dt><dd>Show this list</dd>
-      </dl>
-      <form method="dialog"><button class="btn">Close</button></form>
-    </dialog>
-
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <noscript><p class="wrap">This page needs JavaScript for most of its content. The <a href="assets/resume.pdf">PDF CV</a> has everything.</p></noscript>
-
-    <script src="app.js"></script>
+    <script src="app.js" defer></script>
   </body>
 </html>
