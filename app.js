@@ -12,7 +12,7 @@ const cv = {
   pdf: "assets/resume.pdf",
   kicker: ["Riyadh", "Los Angeles"],
   lede:
-    "I work on applied machine learning, optimization and algorithms. In January 2027 I start a B.S. in Computer Science at USC Viterbi. Right now I run the Saudi Olympiad in Informatics, which I founded in 2024, and I'm building a blended wing-body drone.",
+    "I work on applied machine learning, optimization and algorithms. In January 2027 I start a B.S. in Computer Science at USC Viterbi. Right now I run the Saudi Olympiad in Informatics, which I founded in 2024.",
   facts: [
     ["Based in", "Riyadh, Saudi Arabia"],
     ["Next", "USC Viterbi, B.S. Computer Science, Jan 2027"],
@@ -93,12 +93,6 @@ const cv = {
       name: "XOR Linked List Graph Traversal",
       summary: "Benchmarked XOR linked-list traversal against adjacency-list depth-first search and measured a 5–14x speedup.",
       demo: "xor",
-      url: ""
-    },
-    {
-      when: "Ongoing",
-      name: "Autonomous Blended Wing-Body UAV",
-      summary: "Solo design. Designing and assembling a blended wing-body airframe with a full parametric Fusion 360 model and an onboard perception stack.",
       url: ""
     }
   ],
