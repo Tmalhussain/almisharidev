@@ -3,106 +3,158 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Mishari Mohammed AlMishari Alhussain - applied machine learning, optimization, algorithms, and competitive programming CV.">
-    <title>Mishari Mohammed AlMishari Alhussain - CV</title>
+    <title>Mishari Mohammed AlMishari Alhussain</title>
+    <meta name="description" content="Mishari AlMishari Alhussain: applied machine learning, optimization and algorithms. Incoming computer science student at USC Viterbi.">
+    <meta property="og:title" content="Mishari Mohammed AlMishari Alhussain">
+    <meta property="og:description" content="Applied machine learning, optimization and algorithms. Riyadh, Saudi Arabia.">
+    <meta name="theme-color" content="#f3f0e8">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231c1b18'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-style='italic' text-anchor='middle' fill='%23f3f0e8'%3EMA%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
     <link rel="stylesheet" href="styles.css">
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        try { theme = localStorage.getItem("theme"); } catch (e) {}
+        if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.dataset.theme = theme;
+        root.classList.add("js");
+      })();
+    </script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Go to top">
-        <span class="brand-mark" aria-hidden="true">CV</span>
-        <span id="brand-name">Mishari Mohammed AlMishari Alhussain</span>
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#honors">Honors</a>
-        <a href="#experience">Experience</a>
-        <a href="#projects">Projects</a>
-        <a href="#education">Education</a>
-        <a href="#contact">Contact</a>
-        <a href="#paper">PDF</a>
-      </nav>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="mark" href="#top" aria-label="Back to top">M<i>A</i></a>
+        <nav class="nav" aria-label="Sections">
+          <a href="#results">Results</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+          <a href="#education">Education</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="bar-tools">
+          <span class="clock" id="clock" title="Local time in Riyadh"></span>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="keys-open" type="button" aria-label="Keyboard shortcuts">?</button>
+        </div>
+      </div>
     </header>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-inner">
-          <p class="eyebrow" id="hero-eyebrow"></p>
+    <main id="main">
+      <section class="hero wrap" id="top" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <p class="kicker" id="hero-kicker"></p>
           <h1 id="hero-title"></h1>
-          <p class="hero-summary" id="hero-summary"></p>
-          <div class="hero-actions" id="hero-actions" aria-label="Primary actions"></div>
+          <p class="lede" id="hero-lede"></p>
+          <dl class="facts" id="hero-facts"></dl>
+          <div class="actions" id="hero-actions"></div>
         </div>
-      </section>
 
-      <section class="cv-shell" id="honors" aria-labelledby="honors-title">
-        <div class="section-heading">
-          <p class="eyebrow">Strongest Signal</p>
-          <h2 id="honors-title">Honors &amp; Competitive Results</h2>
-        </div>
-        <div class="honors-grid" id="honors-list"></div>
-      </section>
-
-      <section class="cv-shell" id="experience" aria-labelledby="experience-title">
-        <div class="section-heading">
-          <p class="eyebrow">Experience</p>
-          <h2 id="experience-title">Building and competing in algorithmic systems</h2>
-        </div>
-        <div class="entry-list" id="experience-list"></div>
-      </section>
-
-      <section class="cv-shell" id="projects" aria-labelledby="projects-title">
-        <div class="section-heading">
-          <p class="eyebrow">Projects</p>
-          <h2 id="projects-title">Compact technical work</h2>
-        </div>
-        <div class="project-grid" id="projects-list"></div>
-      </section>
-
-      <section class="cv-shell split-section" id="education" aria-labelledby="education-title">
-        <div class="section-card">
-          <div class="section-heading compact">
-            <p class="eyebrow">Education</p>
-            <h2 id="education-title">Academic background</h2>
+        <figure class="graph-fig">
+          <div class="graph-wrap">
+            <canvas id="graph" role="img" aria-label="Interactive graph. Click a node to watch a breadth-first or depth-first search spread out from it."></canvas>
           </div>
-          <div class="entry-list compact-list" id="education-list"></div>
-        </div>
-
-        <div class="section-card">
-          <div class="section-heading compact">
-            <p class="eyebrow">Skills</p>
-            <h2>Technical stack</h2>
-          </div>
-          <div class="skill-groups" id="skills-list"></div>
-        </div>
+          <figcaption>
+            <div class="graph-controls">
+              <div class="seg" role="group" aria-label="Search type">
+                <button type="button" data-mode="bfs" aria-pressed="true">BFS</button>
+                <button type="button" data-mode="dfs" aria-pressed="false">DFS</button>
+              </div>
+              <button type="button" class="text-btn" id="graph-run">Run again</button>
+              <button type="button" class="text-btn" id="graph-new">New graph</button>
+              <span class="graph-count" id="graph-count"></span>
+            </div>
+            <p>Click a node to search from it. Drag nodes to move them.</p>
+          </figcaption>
+        </figure>
       </section>
 
-      <section class="cv-shell contact-section" id="contact" aria-labelledby="contact-title">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2 id="contact-title">Contact</h2>
-          <p id="contact-copy"></p>
+      <section class="section wrap" id="results" aria-labelledby="results-h">
+        <div class="section-head">
+          <h2 id="results-h">Results</h2>
+          <p>Olympiads and contests</p>
         </div>
-        <div class="contact-actions" id="contact-actions"></div>
+        <ol class="results" id="results-list"></ol>
       </section>
 
-      <section class="cv-shell paper-section" id="paper" aria-labelledby="paper-title">
-        <div class="paper-card">
-          <div>
-            <p class="eyebrow">Paper CV</p>
-            <h2 id="paper-title">Paper CV (PDF)</h2>
-            <p>The interactive CV is the default view. Use the PDF for applications or when a one-page resume file is required.</p>
-          </div>
-          <div class="resume-actions" id="paper-actions" aria-label="Resume PDF actions"></div>
-          <details class="resume-details">
-            <summary>Preview the PDF on this page</summary>
-            <div class="resume-viewer" aria-label="Resume PDF preview">
-              <object data="assets/resume.pdf#view=FitH" type="application/pdf">
-                <a href="assets/resume.pdf" target="_blank" rel="noreferrer">Open PDF CV</a>
+      <section class="section wrap" id="experience" aria-labelledby="experience-h">
+        <div class="section-head">
+          <h2 id="experience-h">Experience</h2>
+        </div>
+        <div class="rows" id="experience-list"></div>
+      </section>
+
+      <section class="section wrap" id="projects" aria-labelledby="projects-h">
+        <div class="section-head">
+          <h2 id="projects-h">Projects</h2>
+          <p>Two of these have a small demo you can step through.</p>
+        </div>
+        <div class="rows" id="projects-list"></div>
+      </section>
+
+      <section class="section wrap" id="education" aria-labelledby="education-h">
+        <div class="section-head">
+          <h2 id="education-h">Education</h2>
+        </div>
+        <div class="rows" id="education-list"></div>
+      </section>
+
+      <section class="section wrap" id="skills" aria-labelledby="skills-h">
+        <div class="section-head">
+          <h2 id="skills-h">Skills</h2>
+        </div>
+        <dl class="skills" id="skills-list"></dl>
+      </section>
+
+      <section class="section wrap" id="contact" aria-labelledby="contact-h">
+        <div class="section-head">
+          <h2 id="contact-h">Contact</h2>
+        </div>
+        <div class="contact">
+          <p class="contact-line">Email is the best way to reach me:<br><a id="contact-email" class="big-link" href="#"></a></p>
+          <div class="actions" id="contact-actions"></div>
+          <details class="pdf-details">
+            <summary>Preview the one-page PDF here</summary>
+            <div class="pdf-viewer">
+              <object data="assets/resume.pdf#view=FitH" type="application/pdf" aria-label="Resume PDF">
+                <p>Your browser can't show the PDF inline. <a href="assets/resume.pdf" target="_blank" rel="noreferrer">Open it in a new tab</a>.</p>
               </object>
             </div>
           </details>
         </div>
       </section>
     </main>
+
+    <footer class="wrap">
+      <div class="foot">
+        <span id="foot-name"></span>
+        <span class="foot-keys">Press <kbd>?</kbd> for keyboard shortcuts</span>
+      </div>
+    </footer>
+
+    <dialog class="keys" id="keys" aria-labelledby="keys-h">
+      <h2 id="keys-h">Keyboard</h2>
+      <dl>
+        <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous section</dd>
+        <dt><kbd>t</kbd></dt><dd>Light or dark theme</dd>
+        <dt><kbd>e</kbd></dt><dd>Copy email address</dd>
+        <dt><kbd>g</kbd></dt><dd>Run a new search on the graph</dd>
+        <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+      </dl>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript><p class="wrap">This page needs JavaScript for most of its content. The <a href="assets/resume.pdf">PDF CV</a> has everything.</p></noscript>
 
     <script src="app.js"></script>
   </body>
