@@ -299,7 +299,7 @@ kbd {
 
 .facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 20px;
   margin: 28px 0 0;
   padding: 16px 0;
@@ -759,6 +759,10 @@ kbd {
   color: var(--muted);
 }
 
+.xor-node .lk {
+  font-style: normal;
+}
+
 .xor-node.is-prev {
   border-style: dashed;
   border-color: var(--muted);
@@ -990,7 +994,7 @@ kbd {
 
 .keys dl {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 10px 18px;
   margin: 0 0 20px;
   font-size: 0.92rem;
@@ -1052,11 +1056,18 @@ kbd {
   }
 }
 
+.result > *,
+.row > *,
+.section > *,
+.hero > * {
+  min-width: 0;
+}
+
 /* Responsive */
 
 @media (max-width: 960px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
     padding-top: 48px;
   }
@@ -1070,7 +1081,7 @@ kbd {
   }
 
   .section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -1095,19 +1106,59 @@ kbd {
   }
 
   .nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
-  }
-
-  .nav::-webkit-scrollbar {
     display: none;
   }
 
-  .nav a {
-    padding: 6px 8px;
-    font-size: 0.86rem;
-    white-space: nowrap;
+  .bar-tools {
+    margin-left: auto;
+  }
+
+  .menu-btn {
+    display: grid;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+  }
+
+  .lede {
+    font-size: 1.05rem;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts dt {
+    margin-top: 8px;
+  }
+
+  .facts dt:first-child {
+    margin-top: 0;
+  }
+
+  .xor-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .xor-node {
+    padding: 6px;
+    font-size: 0.66rem;
+  }
+
+  .xor-node .lk {
+    display: block;
+  }
+
+  .demo-log {
+    font-size: 0.72rem;
+  }
+
+  .big-link {
+    font-size: clamp(1.5rem, 8vw, 2.2rem);
   }
 
   #keys-open,
@@ -1118,7 +1169,7 @@ kbd {
   .result,
   .row,
   .skills {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -1175,7 +1226,7 @@ kbd {
   }
 
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0 0 24px;
   }
 
@@ -1198,4 +1249,224 @@ kbd {
   font-family: var(--mono);
   font-size: 0.85em;
   color: var(--ink);
+}
+
+/* Phone menu */
+
+.menu-btn {
+  display: none;
+  position: relative;
+}
+
+.menu-btn span {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.3s ease;
+}
+
+.menu-btn span:first-child {
+  transform: translateY(-3.5px);
+}
+
+.menu-btn span:last-child {
+  transform: translateY(3.5px);
+}
+
+.menu-open .menu-btn span:first-child {
+  transform: rotate(45deg);
+}
+
+.menu-open .menu-btn span:last-child {
+  transform: rotate(-45deg);
+}
+
+.sheet {
+  position: fixed;
+  top: var(--bar-h);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 20px calc(28px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  overflow-y: auto;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s linear 0.45s;
+}
+
+.menu-open .sheet {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s;
+}
+
+.menu-open {
+  overflow: hidden;
+}
+
+.sheet ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+
+.sheet li {
+  border-bottom: 1px solid var(--rule);
+  counter-increment: s;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.menu-open .sheet li {
+  opacity: 1;
+  transform: none;
+}
+
+.menu-open .sheet li:nth-child(1) { transition-delay: 0.12s; }
+.menu-open .sheet li:nth-child(2) { transition-delay: 0.16s; }
+.menu-open .sheet li:nth-child(3) { transition-delay: 0.2s; }
+.menu-open .sheet li:nth-child(4) { transition-delay: 0.24s; }
+.menu-open .sheet li:nth-child(5) { transition-delay: 0.28s; }
+.menu-open .sheet li:nth-child(6) { transition-delay: 0.32s; }
+
+.sheet nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 10vw, 2.8rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.sheet nav a::before {
+  content: "0" counter(s);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+.sheet nav a.is-active {
+  color: var(--accent-ink);
+}
+
+.sheet-foot {
+  display: grid;
+  gap: 6px;
+  margin-top: 32px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.sheet-foot a {
+  padding: 10px 0;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .menu-btn {
+    display: grid;
+  }
+}
+
+@media (min-width: 721px) {
+  .sheet {
+    display: none;
+  }
+}
+
+/* Bigger tap targets on touch screens */
+
+@media (pointer: coarse) {
+  .seg button {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+
+  .text-btn {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    border-bottom: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .demo-bar .btn {
+    min-height: 42px;
+  }
+
+  .pdf-viewer p a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+
+  .graph-controls {
+    gap: 6px 14px;
+  }
+}
+
+/* Older browsers (e.g. Safari before 16.2) without color-mix() */
+
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .bar {
+    background: var(--paper);
+  }
+
+  .graph-wrap {
+    background: var(--paper-2);
+  }
+
+  .xor-node.is-cur {
+    background: var(--paper-2);
+  }
+
+  .keys::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+@supports not (aspect-ratio: 1 / 1) {
+  #graph {
+    height: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet li {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ab-svg text {
+    font-size: 14px;
+  }
+
+  .ab-svg .tag {
+    display: none;
+  }
 }
