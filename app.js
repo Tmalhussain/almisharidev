@@ -386,7 +386,7 @@ function initReveal() {
   items.forEach((el) => io.observe(el));
 }
 
-function initKeys(graph) {
+function initKeys(neural) {
   const dialog = $("#keys");
   const order = ["#top", "#results", "#experience", "#projects", "#education", "#skills", "#contact"].map((s) => $(s));
 
@@ -421,7 +421,7 @@ function initKeys(graph) {
         copyEmail();
         break;
       case "g":
-        graph.runRandom();
+        neural.reset();
         break;
       case "?":
         dialog.open ? dialog.close() : dialog.showModal();
@@ -468,30 +468,177 @@ function initMenu() {
 }
 
 /* ------------------------------------------------------------------
-   Hero graph: click a node to run BFS or DFS from it
+   Hero: a small neural network that trains live in the browser.
+   Plain JS: forward pass, backprop, Adam. No libraries.
 ------------------------------------------------------------------ */
 
-function initGraph() {
-  const canvas = $("#graph");
-  const ctx = canvas.getContext("2d");
-  const countEl = $("#graph-count");
-  if (window.matchMedia("(pointer: coarse)").matches) {
-    $("#graph-hint").textContent = "Tap any node to search from it.";
+function createNet(sizes, rand) {
+  const L = sizes.length - 1;
+  const net = { sizes, L, W: [], B: [], mW: [], vW: [], mB: [], vB: [], gW: [], gB: [], t: 0 };
+  for (let l = 0; l < L; l++) {
+    const nIn = sizes[l];
+    const nOut = sizes[l + 1];
+    const limit = Math.sqrt(6 / (nIn + nOut));
+    net.W[l] = Float32Array.from({ length: nIn * nOut }, () => (rand() * 2 - 1) * limit);
+    net.B[l] = new Float32Array(nOut);
+    for (const k of ["mW", "vW", "gW"]) net[k][l] = new Float32Array(nIn * nOut);
+    for (const k of ["mB", "vB", "gB"]) net[k][l] = new Float32Array(nOut);
   }
-  const modeButtons = $$(".seg button");
+  net.acts = sizes.map((n) => new Float32Array(n));
+  net.deltas = sizes.map((n) => new Float32Array(n));
+  return net;
+}
 
-  let rng = seeded(7);
-  let W = 0;
-  let H = 0;
-  let nodes = [];
-  let edges = [];
-  let adj = [];
-  let mode = "bfs";
-  let run = null;
-  let hover = -1;
-  let drag = null;
+// Fills net.acts and returns the output probability.
+function forward(net, x, y) {
+  const { W, B, L, sizes, acts } = net;
+  // Inputs live in [-1, 1]; scaling them up starts the tanh units in
+  // their curved range, which makes the spiral learnable every time.
+  acts[0][0] = x * 3;
+  acts[0][1] = y * 3;
+  for (let l = 0; l < L; l++) {
+    const nIn = sizes[l];
+    const nOut = sizes[l + 1];
+    const a = acts[l];
+    const out = acts[l + 1];
+    const w = W[l];
+    for (let o = 0; o < nOut; o++) {
+      let z = B[l][o];
+      const row = o * nIn;
+      for (let i = 0; i < nIn; i++) z += w[row + i] * a[i];
+      out[o] = l < L - 1 ? Math.tanh(z) : 1 / (1 + Math.exp(-z));
+    }
+  }
+  return acts[L][0];
+}
+
+// One full-batch step of binary cross-entropy + Adam.
+function trainStep(net, points, lr) {
+  const { W, B, L, sizes, acts, deltas, gW, gB } = net;
+  for (let l = 0; l < L; l++) {
+    gW[l].fill(0);
+    gB[l].fill(0);
+  }
+  let loss = 0;
+  let correct = 0;
+  for (const pt of points) {
+    const p = Math.min(1 - 1e-7, Math.max(1e-7, forward(net, pt.x, pt.y)));
+    loss -= pt.c ? Math.log(p) : Math.log(1 - p);
+    if ((p > 0.5) === (pt.c === 1)) correct++;
+    deltas[L][0] = p - pt.c;
+    for (let l = L - 1; l >= 0; l--) {
+      const nIn = sizes[l];
+      const nOut = sizes[l + 1];
+      const a = acts[l];
+      const d = deltas[l + 1];
+      const w = W[l];
+      const g = gW[l];
+      for (let o = 0; o < nOut; o++) {
+        gB[l][o] += d[o];
+        const row = o * nIn;
+        for (let i = 0; i < nIn; i++) g[row + i] += d[o] * a[i];
+      }
+      if (l > 0) {
+        const prev = deltas[l];
+        for (let i = 0; i < nIn; i++) {
+          let s = 0;
+          for (let o = 0; o < nOut; o++) s += w[o * nIn + i] * d[o];
+          prev[i] = s * (1 - a[i] * a[i]);
+        }
+      }
+    }
+  }
+  const n = points.length;
+  net.t++;
+  const b1 = 0.9;
+  const b2 = 0.999;
+  const c1 = 1 - Math.pow(b1, net.t);
+  const c2 = 1 - Math.pow(b2, net.t);
+  const adam = (param, grad, m, v, decay) => {
+    for (let k = 0; k < param.length; k++) {
+      const g = grad[k] / n + decay * param[k];
+      m[k] = b1 * m[k] + (1 - b1) * g;
+      v[k] = b2 * v[k] + (1 - b2) * g * g;
+      param[k] -= (lr * (m[k] / c1)) / (Math.sqrt(v[k] / c2) + 1e-8);
+    }
+  };
+  for (let l = 0; l < L; l++) {
+    adam(W[l], gW[l], net.mW[l], net.vW[l], 1e-4);
+    adam(B[l], gB[l], net.mB[l], net.vB[l], 0);
+  }
+  return { loss: loss / n, acc: correct / n };
+}
+
+function makeDataset(kind, rand) {
+  const pts = [];
+  const noise = () => (rand() - 0.5) * 0.12;
+  if (kind === "xor") {
+    for (let i = 0; i < 120; i++) {
+      const x = (rand() * 2 - 1) * 0.9;
+      const y = (rand() * 2 - 1) * 0.9;
+      if (Math.abs(x) < 0.08 || Math.abs(y) < 0.08) continue;
+      pts.push({ x, y, c: x * y > 0 ? 1 : 0 });
+    }
+  } else if (kind === "circle") {
+    for (let i = 0; i < 140; i++) {
+      const inside = i % 2 === 0;
+      const r = inside ? rand() * 0.38 : 0.6 + rand() * 0.3;
+      const t = rand() * Math.PI * 2;
+      pts.push({ x: r * Math.cos(t) + noise() * 0.5, y: r * Math.sin(t) + noise() * 0.5, c: inside ? 1 : 0 });
+    }
+  } else if (kind === "spiral") {
+    for (let c = 0; c < 2; c++) {
+      for (let i = 0; i < 70; i++) {
+        const t = i / 70;
+        const r = 0.12 + 0.78 * t;
+        const a = t * Math.PI * 3 + c * Math.PI;
+        pts.push({ x: r * Math.cos(a) + noise() * 0.4, y: r * Math.sin(a) + noise() * 0.4, c });
+      }
+    }
+  }
+  return pts;
+}
+
+function initNet() {
+  const field = $("#nn-field");
+  const netCanvas = $("#nn-net");
+  const lossCanvas = $("#nn-loss");
+  const fctx = field.getContext("2d");
+  const nctx = netCanvas.getContext("2d");
+  const lctx = lossCanvas.getContext("2d");
+  const statsEl = $("#nn-stats");
+  const liveEl = $("#nn-live");
+  const pauseBtn = $("#nn-pause");
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (coarse) {
+    $("#nn-hint").innerHTML =
+      "A 2&nbsp;→&nbsp;16&nbsp;→&nbsp;16&nbsp;→&nbsp;1 network, backprop and all, written from scratch for this page and training on your phone. Tap to drop points and it re-learns.";
+  }
+
+  const SIZES = [2, 16, 16, 1];
+  const GRID = 48;
+  const rand = seeded(2027);
+  let net = createNet(SIZES, rand);
+  let dataset = "xor";
+  let points = makeDataset(dataset, rand);
+  let addClass = 1;
+  let paused = false;
+  let visible = false;
+  let epoch = 0;
+  let stats = { loss: NaN, acc: 0 };
+  let lossHistory = [];
+  let probe = { x: 0.3, y: -0.2 };
+  let hovering = false;
+  let painting = null;
   let colors = {};
   let rafId = 0;
+  let t0 = performance.now();
+
+  const off = document.createElement("canvas");
+  off.width = off.height = GRID;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(GRID, GRID);
+  const probs = new Float32Array((GRID + 1) * (GRID + 1));
 
   function readColors() {
     colors = {
@@ -500,338 +647,367 @@ function initGraph() {
       muted: cssVar("--muted"),
       rule: cssVar("--rule"),
       paper: cssVar("--paper"),
-      accent: cssVar("--accent")
+      paper2: cssVar("--paper-2"),
+      accent: cssVar("--accent"),
+      rgb: {
+        paper2: hexToRgb(cssVar("--paper-2")),
+        ink: hexToRgb(cssVar("--ink")),
+        accent: hexToRgb(cssVar("--accent"))
+      },
+      mono: cssVar("--mono")
     };
   }
 
-  function build() {
-    const cols = 5;
-    const rows = 5;
-    nodes = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (rng() < 0.12) continue;
-        nodes.push({
-          x: 0.08 + (0.84 * (c + 0.5 + (rng() - 0.5) * 0.75)) / cols,
-          y: 0.08 + (0.84 * (r + 0.5 + (rng() - 0.5) * 0.75)) / rows
-        });
-      }
-    }
-    const n = nodes.length;
-    const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
-    const set = new Set();
-    const d2 = (a, b) => (nodes[a].x - nodes[b].x) ** 2 + (nodes[a].y - nodes[b].y) ** 2;
-
-    for (let i = 0; i < n; i++) {
-      const near = [...Array(n).keys()].filter((j) => j !== i).sort((a, b) => d2(i, a) - d2(i, b));
-      const k = rng() < 0.5 ? 2 : 3;
-      near.slice(0, k).forEach((j) => set.add(key(i, j)));
-    }
-
-    // join components so every node is reachable
-    const parent = [...Array(n).keys()];
-    const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
-    set.forEach((e) => {
-      const [a, b] = e.split("-").map(Number);
-      parent[find(a)] = find(b);
-    });
-    for (;;) {
-      let best = null;
-      for (let a = 0; a < n; a++)
-        for (let b = a + 1; b < n; b++)
-          if (find(a) !== find(b) && (!best || d2(a, b) < best.d)) best = { a, b, d: d2(a, b) };
-      if (!best) break;
-      set.add(key(best.a, best.b));
-      parent[find(best.a)] = find(best.b);
-    }
-
-    edges = [...set].map((e) => e.split("-").map(Number));
-    adj = nodes.map(() => []);
-    edges.forEach(([a, b]) => {
-      adj[a].push(b);
-      adj[b].push(a);
-    });
-    run = null;
-    updateCount();
-  }
-
-  function neighboursInOrder(v) {
-    // sweep neighbours by angle so the search spreads in a readable way
-    return [...adj[v]].sort(
-      (a, b) =>
-        Math.atan2(nodes[a].y - nodes[v].y, nodes[a].x - nodes[v].x) -
-        Math.atan2(nodes[b].y - nodes[v].y, nodes[b].x - nodes[v].x)
-    );
-  }
-
-  function trace(start) {
-    const frames = [];
-    const seen = new Set([start]);
-    if (mode === "bfs") {
-      const queue = [[start, -1]];
-      while (queue.length) {
-        const [v, p] = queue.shift();
-        neighboursInOrder(v).forEach((w) => {
-          if (!seen.has(w)) {
-            seen.add(w);
-            queue.push([w, v]);
-          }
-        });
-        frames.push({ v, p, frontier: queue.map((q) => q[0]) });
-      }
-    } else {
-      const visited = new Set();
-      const stack = [[start, -1]];
-      while (stack.length) {
-        const [v, p] = stack.pop();
-        if (visited.has(v)) continue;
-        visited.add(v);
-        neighboursInOrder(v)
-          .reverse()
-          .forEach((w) => {
-            if (!visited.has(w)) stack.push([w, v]);
-          });
-        frames.push({ v, p, frontier: [...new Set(stack.map((s) => s[0]).filter((w) => !visited.has(w)))] });
-      }
-    }
-    return frames;
-  }
-
-  function start(v) {
-    run = { frames: trace(v), shown: 0, last: 0, start: v };
-    if (reduceMotion) run.shown = run.frames.length;
-    loop();
-  }
-
-  function runRandom() {
-    start(Math.floor(Math.random() * nodes.length));
-  }
-
-  function updateCount() {
-    const shown = run ? run.shown : 0;
-    countEl.textContent = `${mode.toUpperCase()} · visited ${String(shown).padStart(2, "0")}/${nodes.length}`;
-  }
-
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
+  function sizeCanvas(c, ratio) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = rect.width;
-    H = rect.height;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
+    const w = c.getBoundingClientRect().width;
+    const h = w * ratio;
+    c.style.height = `${h}px`;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
   }
 
-  function draw() {
-    if (!W) return;
-    ctx.clearRect(0, 0, W, H);
-    const px = (i) => nodes[i].x * W;
-    const py = (i) => nodes[i].y * H;
-
-    const visitedOrder = new Map();
-    const tree = [];
-    let frontier = [];
-    let current = -1;
-    if (run) {
-      run.frames.slice(0, run.shown).forEach((f, i) => {
-        visitedOrder.set(f.v, i + 1);
-        if (f.p >= 0) tree.push([f.p, f.v]);
-      });
-      const lastFrame = run.frames[run.shown - 1];
-      if (lastFrame) {
-        frontier = run.shown < run.frames.length ? lastFrame.frontier : [];
-        current = run.shown < run.frames.length ? lastFrame.v : -1;
-      }
-    }
-
-    ctx.lineCap = "round";
-    ctx.strokeStyle = colors.rule;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    edges.forEach(([a, b]) => {
-      ctx.moveTo(px(a), py(a));
-      ctx.lineTo(px(b), py(b));
-    });
-    ctx.stroke();
-
-    if (hover >= 0) {
-      ctx.strokeStyle = colors.muted;
-      ctx.beginPath();
-      adj[hover].forEach((b) => {
-        ctx.moveTo(px(hover), py(hover));
-        ctx.lineTo(px(b), py(b));
-      });
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = colors.accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    tree.forEach(([a, b]) => {
-      ctx.moveTo(px(a), py(a));
-      ctx.lineTo(px(b), py(b));
-    });
-    ctx.stroke();
-
-    frontier.forEach((v) => {
-      ctx.beginPath();
-      ctx.arc(px(v), py(v), 9, 0, Math.PI * 2);
-      ctx.setLineDash([2, 3]);
-      ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-    });
-
-    ctx.font = `10px ${cssVar("--mono")}`;
-    ctx.textBaseline = "middle";
-    nodes.forEach((_, i) => {
-      const x = px(i);
-      const y = py(i);
-      const order = visitedOrder.get(i);
-      const r = i === current ? 6.5 : i === hover ? 6 : 4.5;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      if (i === current) {
-        ctx.fillStyle = colors.accent;
-        ctx.fill();
-      } else if (order) {
-        ctx.fillStyle = colors.ink;
-        ctx.fill();
-      } else {
-        ctx.fillStyle = colors.paper;
-        ctx.fill();
-        ctx.strokeStyle = i === hover ? colors.ink : colors.ink2;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-      if (order) {
-        ctx.fillStyle = i === run.start ? colors.accent : colors.muted;
-        ctx.fillText(String(order), x + 9, y - 8);
-      }
-    });
+  let F = { w: 0, h: 0 };
+  let N = { w: 0, h: 0 };
+  function resize() {
+    F = sizeCanvas(field, 1);
+    N = sizeCanvas(netCanvas, 0.34);
+    render();
   }
 
-  function loop() {
-    cancelAnimationFrame(rafId);
-    const step = (t) => {
-      if (run && run.shown < run.frames.length && t - run.last > 170) {
-        run.shown++;
-        run.last = t;
-        updateCount();
+  // ---- drawing --------------------------------------------------------
+
+  const toPx = (v, size) => ((v + 1) / 2) * size;
+  const fromPx = (p, size) => (p / size) * 2 - 1;
+
+  function drawField() {
+    const { paper2, ink, accent } = colors.rgb;
+    const g1 = GRID + 1;
+    for (let j = 0; j <= GRID; j++) {
+      for (let i = 0; i <= GRID; i++) {
+        probs[j * g1 + i] = forward(net, (i / GRID) * 2 - 1, (j / GRID) * 2 - 1);
       }
-      draw();
-      if (run && run.shown < run.frames.length) rafId = requestAnimationFrame(step);
-      else updateCount();
+    }
+    for (let j = 0; j < GRID; j++) {
+      for (let i = 0; i < GRID; i++) {
+        const p = (probs[j * g1 + i] + probs[j * g1 + i + 1] + probs[(j + 1) * g1 + i] + probs[(j + 1) * g1 + i + 1]) / 4;
+        const target = p > 0.5 ? accent : ink;
+        const k = p > 0.5 ? (p - 0.5) * 2 * 0.3 : (0.5 - p) * 2 * 0.2;
+        const o = (j * GRID + i) * 4;
+        img.data[o] = paper2[0] + (target[0] - paper2[0]) * k;
+        img.data[o + 1] = paper2[1] + (target[1] - paper2[1]) * k;
+        img.data[o + 2] = paper2[2] + (target[2] - paper2[2]) * k;
+        img.data[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    fctx.imageSmoothingEnabled = true;
+    fctx.drawImage(off, 0, 0, F.w, F.h);
+
+    // decision boundary at p = 0.5, marching squares
+    const cell = F.w / GRID;
+    const lerp = (a, b) => (0.5 - a) / (b - a);
+    fctx.beginPath();
+    for (let j = 0; j < GRID; j++) {
+      for (let i = 0; i < GRID; i++) {
+        const a = probs[j * g1 + i];
+        const b = probs[j * g1 + i + 1];
+        const c = probs[(j + 1) * g1 + i + 1];
+        const d = probs[(j + 1) * g1 + i];
+        const cross = [];
+        if ((a > 0.5) !== (b > 0.5)) cross.push([i + lerp(a, b), j]);
+        if ((b > 0.5) !== (c > 0.5)) cross.push([i + 1, j + lerp(b, c)]);
+        if ((c > 0.5) !== (d > 0.5)) cross.push([i + 1 - lerp(c, d), j + 1]);
+        if ((d > 0.5) !== (a > 0.5)) cross.push([i, j + 1 - lerp(d, a)]);
+        for (let k = 0; k + 1 < cross.length; k += 2) {
+          fctx.moveTo(cross[k][0] * cell, cross[k][1] * cell);
+          fctx.lineTo(cross[k + 1][0] * cell, cross[k + 1][1] * cell);
+        }
+      }
+    }
+    fctx.strokeStyle = colors.ink;
+    fctx.lineWidth = 1.5;
+    fctx.lineJoin = "round";
+    fctx.stroke();
+  }
+
+  function drawPoints() {
+    for (const pt of points) {
+      const x = toPx(pt.x, F.w);
+      const y = toPx(pt.y, F.h);
+      const p = forward(net, pt.x, pt.y);
+      const wrong = (p > 0.5) !== (pt.c === 1);
+      fctx.beginPath();
+      fctx.arc(x, y, 4, 0, Math.PI * 2);
+      fctx.fillStyle = pt.c ? colors.accent : colors.ink;
+      fctx.fill();
+      fctx.lineWidth = 1.2;
+      fctx.strokeStyle = colors.paper;
+      fctx.stroke();
+      if (wrong) {
+        fctx.beginPath();
+        fctx.arc(x, y, 8, 0, Math.PI * 2);
+        fctx.strokeStyle = pt.c ? colors.accent : colors.ink;
+        fctx.lineWidth = 1;
+        fctx.stroke();
+      }
+    }
+  }
+
+  function drawProbe(p) {
+    const x = toPx(probe.x, F.w);
+    const y = toPx(probe.y, F.h);
+    fctx.strokeStyle = colors.ink;
+    fctx.lineWidth = 1;
+    fctx.beginPath();
+    fctx.moveTo(x - 12, y);
+    fctx.lineTo(x - 4, y);
+    fctx.moveTo(x + 4, y);
+    fctx.lineTo(x + 12, y);
+    fctx.moveTo(x, y - 12);
+    fctx.lineTo(x, y - 4);
+    fctx.moveTo(x, y + 4);
+    fctx.lineTo(x, y + 12);
+    fctx.stroke();
+    const label = `p=${p.toFixed(2)}`;
+    fctx.font = `11px ${colors.mono}`;
+    const tw = fctx.measureText(label).width;
+    const lx = Math.min(x + 14, F.w - tw - 8);
+    const ly = Math.max(y - 14, 14);
+    fctx.fillStyle = colors.paper;
+    fctx.fillRect(lx - 4, ly - 9, tw + 8, 16);
+    fctx.fillStyle = p > 0.5 ? colors.accent : colors.ink;
+    fctx.fillText(label, lx, ly + 3);
+  }
+
+  function drawNet(time) {
+    nctx.clearRect(0, 0, N.w, N.h);
+    // activations at the probe point
+    forward(net, probe.x, probe.y);
+    const { sizes, W, acts, L } = net;
+    const padX = 26;
+    const padY = 12;
+    const colX = (l) => padX + (l * (N.w - padX * 2 - 34)) / L;
+    const nodeY = (l, i) => {
+      const n = sizes[l];
+      if (n === 1) return N.h / 2;
+      const span = Math.min(N.h - padY * 2, (n - 1) * 14);
+      return N.h / 2 - span / 2 + (i * span) / (n - 1);
     };
-    rafId = requestAnimationFrame(step);
+
+    const flow = reduceMotion ? 0 : -(time * 0.02) % 16;
+    nctx.setLineDash([3, 5]);
+    nctx.lineDashOffset = flow;
+    for (let l = 0; l < L; l++) {
+      const nIn = sizes[l];
+      const nOut = sizes[l + 1];
+      const x1 = colX(l);
+      const x2 = colX(l + 1);
+      for (let o = 0; o < nOut; o++) {
+        for (let i = 0; i < nIn; i++) {
+          const w = W[l][o * nIn + i];
+          const signal = Math.abs(w * acts[l][i]);
+          nctx.globalAlpha = Math.min(0.95, 0.06 + signal * 0.55);
+          nctx.strokeStyle = w > 0 ? colors.accent : colors.ink2;
+          nctx.lineWidth = Math.min(2.4, 0.4 + Math.abs(w) * 0.5);
+          nctx.beginPath();
+          nctx.moveTo(x1, nodeY(l, i));
+          nctx.lineTo(x2, nodeY(l + 1, o));
+          nctx.stroke();
+        }
+      }
+    }
+    nctx.setLineDash([]);
+    nctx.globalAlpha = 1;
+
+    const { ink, accent, paper2 } = colors.rgb;
+    for (let l = 0; l <= L; l++) {
+      for (let i = 0; i < sizes[l]; i++) {
+        let a = acts[l][i];
+        if (l === 0) a /= 3;
+        if (l === L) a = (a - 0.5) * 2;
+        const target = a > 0 ? accent : ink;
+        const k = Math.min(1, Math.abs(a));
+        const rgb = paper2.map((c, n) => Math.round(c + (target[n] - c) * k));
+        const r = l === 0 || l === L ? 5.5 : 3.6;
+        nctx.beginPath();
+        nctx.arc(colX(l), nodeY(l, i), r, 0, Math.PI * 2);
+        nctx.fillStyle = `rgb(${rgb.join(",")})`;
+        nctx.fill();
+        nctx.lineWidth = 1;
+        nctx.strokeStyle = colors.muted;
+        nctx.stroke();
+      }
+    }
+    nctx.font = `10px ${colors.mono}`;
+    nctx.fillStyle = colors.muted;
+    nctx.textBaseline = "middle";
+    nctx.fillText("x", 8, nodeY(0, 0));
+    nctx.fillText("y", 8, nodeY(0, 1));
+    nctx.fillStyle = colors.ink;
+    nctx.fillText(acts[L][0].toFixed(2), colX(L) + 10, nodeY(L, 0));
   }
 
-  function nodeAt(e) {
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    let best = -1;
-    let bestD = (e.pointerType === "touch" ? 22 : 14) ** 2;
-    nodes.forEach((n, i) => {
-      const d = (n.x * W - x) ** 2 + (n.y * H - y) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
+  function drawLoss() {
+    const w = lossCanvas.width;
+    const h = lossCanvas.height;
+    lctx.clearRect(0, 0, w, h);
+    if (lossHistory.length < 2) return;
+    const max = Math.max(...lossHistory, 0.05);
+    lctx.beginPath();
+    lossHistory.forEach((v, i) => {
+      const x = (i / (lossHistory.length - 1)) * (w - 2) + 1;
+      const y = h - 2 - (v / max) * (h - 4);
+      i ? lctx.lineTo(x, y) : lctx.moveTo(x, y);
     });
-    return { i: best, x, y };
+    lctx.strokeStyle = colors.accent;
+    lctx.lineWidth = 1.5;
+    lctx.stroke();
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
-    const hit = nodeAt(e);
-    if (hit.i < 0) return;
-    drag = { i: hit.i, x0: hit.x, y0: hit.y, moved: false, id: e.pointerId };
-    canvas.setPointerCapture(e.pointerId);
-  });
+  function render(time = performance.now()) {
+    if (!F.w) return;
+    fctx.clearRect(0, 0, F.w, F.h);
+    drawField();
+    drawPoints();
+    const p = forward(net, probe.x, probe.y);
+    drawProbe(p);
+    drawNet(time);
+    drawLoss();
+    statsEl.textContent = points.length
+      ? `epoch ${epoch.toLocaleString("en-US")} · loss ${stats.loss.toFixed(3)} · ${Math.round(stats.acc * 100)}%`
+      : "no points yet: click to add some";
+  }
 
-  canvas.addEventListener("pointermove", (e) => {
-    if (drag) {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) > 4) {
-        drag.moved = true;
-        canvas.classList.add("is-dragging");
+  // ---- loop -----------------------------------------------------------
+
+  function setLive() {
+    const state = paused ? "paused" : !points.length ? "waiting" : stats.acc === 1 && stats.loss < 0.05 ? "learned" : "training";
+    liveEl.dataset.state = state;
+    $("span", liveEl).textContent = state;
+  }
+
+  let last = 0;
+  function frame(time) {
+    rafId = 0;
+    if (!visible || document.hidden) return;
+    if (!paused && points.length) {
+      // One step per frame keeps the learning slow enough to watch.
+      stats = trainStep(net, points, dataset === "spiral" ? 0.006 : 0.003);
+      epoch++;
+      if (time - last > 120) {
+        last = time;
+        lossHistory.push(stats.loss);
+        if (lossHistory.length > 90) lossHistory.shift();
       }
-      if (drag.moved) {
-        nodes[drag.i].x = Math.min(0.97, Math.max(0.03, x / W));
-        nodes[drag.i].y = Math.min(0.97, Math.max(0.03, y / H));
-        draw();
-      }
-      return;
     }
-    const hit = nodeAt(e);
-    if (hit.i !== hover) {
-      hover = hit.i;
-      canvas.classList.toggle("is-over", hover >= 0);
-      draw();
+    if (!hovering && !reduceMotion) {
+      const t = (time - t0) / 1000;
+      probe = { x: 0.62 * Math.sin(t * 0.37), y: 0.55 * Math.sin(t * 0.53 + 1) };
     }
-  });
+    render(time);
+    setLive();
+    rafId = requestAnimationFrame(frame);
+  }
 
-  canvas.addEventListener("pointerup", () => {
-    if (drag && !drag.moved) start(drag.i);
-    drag = null;
-    canvas.classList.remove("is-dragging");
-  });
+  function wake() {
+    if (!rafId && visible && !document.hidden) rafId = requestAnimationFrame(frame);
+  }
 
-  canvas.addEventListener("pointercancel", () => {
-    drag = null;
-    canvas.classList.remove("is-dragging");
-  });
+  function resetWeights() {
+    net = createNet(SIZES, seeded(Math.floor(Math.random() * 1e9)));
+    epoch = 0;
+    stats = { loss: NaN, acc: 0 };
+    lossHistory = [];
+    render();
+    wake();
+  }
 
-  canvas.addEventListener("pointerleave", () => {
-    if (!drag && hover !== -1) {
-      hover = -1;
-      canvas.classList.remove("is-over");
-      draw();
+  function setDataset(kind) {
+    dataset = kind;
+    points = makeDataset(kind, seeded(Math.floor(Math.random() * 1e9)));
+    $$("[data-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === kind)));
+    resetWeights();
+  }
+
+  // ---- input ----------------------------------------------------------
+
+  function localPoint(e) {
+    const r = field.getBoundingClientRect();
+    return { x: fromPx(e.clientX - r.left, r.width), y: fromPx(e.clientY - r.top, r.height) };
+  }
+
+  function addPoint(pos, c) {
+    if (Math.abs(pos.x) > 1 || Math.abs(pos.y) > 1) return;
+    points.push({ x: pos.x, y: pos.y, c });
+    if (points.length > 400) points.shift();
+    render();
+    wake();
+  }
+
+  field.addEventListener("pointerdown", (e) => {
+    if (e.button === 2) return;
+    const c = e.shiftKey ? 1 - addClass : addClass;
+    const pos = localPoint(e);
+    addPoint(pos, c);
+    if (e.pointerType === "mouse") painting = { c, last: pos };
+  });
+  field.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    addPoint(localPoint(e), 1 - addClass);
+  });
+  field.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const pos = localPoint(e);
+    hovering = true;
+    probe = pos;
+    if (painting && Math.hypot(pos.x - painting.last.x, pos.y - painting.last.y) > 0.07) {
+      addPoint(pos, painting.c);
+      painting.last = pos;
     }
+    if (paused || !visible) render();
+  });
+  const stopPaint = () => (painting = null);
+  field.addEventListener("pointerup", stopPaint);
+  field.addEventListener("pointerleave", () => {
+    stopPaint();
+    hovering = false;
   });
 
-  modeButtons.forEach((b) =>
+  $$("[data-set]").forEach((b) => b.addEventListener("click", () => setDataset(b.dataset.set)));
+  $$("[data-cls]").forEach((b) =>
     b.addEventListener("click", () => {
-      mode = b.dataset.mode;
-      modeButtons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      start(run ? run.start : 0);
+      addClass = Number(b.dataset.cls);
+      $$("[data-cls]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     })
   );
-
-  $("#graph-run").addEventListener("click", () => start(run ? run.start : 0));
-  $("#graph-new").addEventListener("click", () => {
-    rng = seeded(Math.floor(Math.random() * 1e9));
-    build();
-    runRandom();
+  $("#nn-reset").addEventListener("click", resetWeights);
+  pauseBtn.addEventListener("click", () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+    setLive();
+    wake();
   });
+
+  // ---- lifecycle ------------------------------------------------------
 
   readColors();
-  build();
   themeListeners.push(() => {
     readColors();
-    draw();
+    render();
   });
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(resize).observe($(".nn-stage"));
+  new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    wake();
+  }).observe(field);
+  document.addEventListener("visibilitychange", wake);
+  resize();
+  setLive();
 
-  // Start one search on its own the first time the graph is on screen,
-  // so it's obvious that it does something.
-  const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
-      io.disconnect();
-      const cx = nodes.reduce((best, n, i) => {
-        const d = (n.x - 0.5) ** 2 + (n.y - 0.5) ** 2;
-        return d < best.d ? { i, d } : best;
-      }, { i: 0, d: Infinity }).i;
-      setTimeout(() => start(cx), reduceMotion ? 0 : 700);
-    }
-  });
-  io.observe(canvas);
-
-  return { runRandom };
+  return { reset: resetWeights };
 }
 
 /* ------------------------------------------------------------------
@@ -1241,6 +1417,6 @@ safely(initScroll);
 safely(initReveal);
 safely(initScale);
 safely(initDemos);
-const graph = safely(initGraph) || { runRandom() {} };
-safely(initKeys, graph);
+const neural = safely(initNet) || { reset() {} };
+safely(initKeys, neural);
 safely(setTheme, document.documentElement.dataset.theme);
